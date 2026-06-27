@@ -131,7 +131,7 @@ hermes setup --portal
 
 | کارروائی (Action)                         | سی ایل آئی (CLI)                              | میسجنگ پلیٹ فارمز (Messaging platforms)                                          |
 | --------------------------------------- | --------------------------------------------- | -------------------------------------------------------------------------------- |
-| بات چیت شروع کریں                       | `hermes`                                      | `hermes gateway setup` اور `hermes gateway start` چلائیں، پھر بوٹ کو میسج بھیجیں |
+| بات چیت شروع کریں                       | `hermes`                                      | foreground کے لیے `hermes gateway setup` اور `hermes gateway run` چلائیں، یا service کے لیے `hermes gateway install` اور `hermes gateway start`؛ پھر بوٹ کو میسج بھیجیں |
 | نئی بات چیت شروع کریں                   | `/new` یا `/reset`                            | `/new` یا `/reset`                                                               |
 | ماڈل تبدیل کریں                         | `/model [provider:model]`                     | `/model [provider:model]`                                                        |
 | پرسنلٹی (Personality) سیٹ کریں           | `/personality [name]`                         | `/personality [name]`                                                            |

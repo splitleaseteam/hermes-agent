@@ -265,3 +265,34 @@ def test_locale_catalogs_ship_in_both_wheel_and_sdist():
     on_disk = list((REPO_ROOT / "locales").glob("*.yaml"))
     assert on_disk, "expected locales/*.yaml catalogs on disk"
 
+
+def test_optional_mcp_manifests_ship_in_wheel_data_files():
+    """Every shipped optional MCP manifest must keep its wheel data-files entry.
+
+    optional-mcps/ is a bare data directory, and setuptools data-files flattens
+    glob matches into the target directory. Each catalog entry therefore needs
+    its own target so packaged installs preserve optional-mcps/<name>/manifest.yaml.
+    """
+    data = tomllib.loads((REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    data_files = data["tool"]["setuptools"].get("data-files", {})
+
+    manifests = sorted((REPO_ROOT / "optional-mcps").glob("*/manifest.yaml"))
+    assert manifests, "expected optional-mcps/<name>/manifest.yaml files on disk"
+
+    missing = []
+    wrong = []
+    for manifest in manifests:
+        rel_manifest = manifest.relative_to(REPO_ROOT).as_posix()
+        target = manifest.parent.relative_to(REPO_ROOT).as_posix()
+        declared = data_files.get(target)
+        if declared is None:
+            missing.append(f'{target} = ["{rel_manifest}"]')
+        elif declared != [rel_manifest]:
+            wrong.append(f'{target}: expected ["{rel_manifest}"], got {declared!r}')
+
+    assert not missing and not wrong, (
+        "pyproject [tool.setuptools.data-files] must declare one entry per "
+        "optional-mcps/<name>/manifest.yaml so wheels preserve catalog layout. "
+        f"Missing: {missing}; wrong: {wrong}"
+    )
+
